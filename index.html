@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aile Başarı Merkezi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f9;color:#202b3c}
+header{background:#243b64;color:white;padding:20px;text-align:center}
+header h2{margin:0}
+main{max-width:700px;margin:auto;padding:16px}
+.card{background:white;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 3px 12px #00000010}
+h3{margin-top:0;color:#243b64}
+button{border:0;border-radius:10px;padding:12px 15px;margin:5px 3px;background:#315b9b;color:white;font-size:15px;cursor:pointer}
+button.secondary{background:#e6edf7;color:#243b64}
+button.danger{background:#b83b46}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd5e2;border-radius:9px;font-size:16px}
+textarea{min-height:70px}
+.profile{display:block;width:100%;padding:18px;font-size:18px;margin:10px 0}
+.hidden{display:none!important}
+.task{border:1px solid #e0e6ef;padding:13px;border-radius:12px;margin:10px 0}
+.small{font-size:13px;color:#68768a}
+.points{font-size:25px;font-weight:bold;color:#16845b}
+.progress{height:10px;background:#e5eaf1;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#28a477}
+.status{font-weight:bold;color:#315b9b}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🏡 AİLE BAŞARI MERKEZİ</h2>
+<p>Görev • Sorumluluk • Gelişim • Başarı</p>
+</header>
+
+<main>
+
+<section id="login" class="card">
+<h3>🔐 Giriş Yap</h3>
+<p>Giriş yapmak istediğiniz profili seçin.</p>
+<button class="profile" onclick="selectUser('Anne')">👩 Anne</button>
+<button class="profile" onclick="selectUser('Baba')">👨 Baba</button>
+<button class="profile" onclick="selectUser('Ahsen')">👧 Ahsen</button>
+<button class="profile" onclick="selectUser('Mustafa')">👦 Mustafa</button>
+<div id="pinArea" class="hidden">
+<p id="loginText"></p>
+<input id="loginPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN kodunu girin">
+<button onclick="login()">Giriş Yap</button>
+<p id="loginError" style="color:#c0392b"></p>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<h3 id="welcome"></h3>
+<div class="small" id="roleText"></div>
+</div>
+<button class="danger" onclick="logout()">Çıkış</button>
+</div>
+</div>
+
+<section id="parentPanel" class="hidden">
+<div class="card">
+<h3>➕ Yeni Görev Oluştur</h3>
+<label>Görev kimin için?</label>
+<select id="taskUser">
+<option value="Ahsen">Ahsen</option>
+<option value="Mustafa">Mustafa</option>
+<option value="both">İkisi de</option>
+</select>
+<label>Görev başlığı</label>
+<input id="taskTitle" placeholder="Örn: Matematik ödevini bitir">
+<label>Açıklama</label>
+<textarea id="taskDesc" placeholder="Görev hakkında bilgi..."></textarea>
+<label>Verilecek puan</label>
+<input id="taskPoints" type="number" min="1" value="10">
+<button onclick="addTask()">Görevi Kaydet</button>
+</div>
+
+<div class="card">
+<h3>📋 Onay Bekleyen Görevler</h3>
+<div id="approvalList"></div>
+</div>
+
+<div class="card">
+<h3>🔑 PIN Değişiklik Talepleri</h3>
+<div id="pinRequests"></div>
+</div>
+
+<div class="card">
+<h3>⚙️ PIN Yönetimi</h3>
+<p class="small">Anne ve Baba aynı PIN kodunu kullanır.</p>
+<label>Yeni Anne/Baba PIN'i</label>
+<input id="parentNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Yeni ortak PIN">
+<button onclick="changeParentPin()">Anne ve Baba PIN'ini Değiştir</button>
+<hr>
+<label>Ahsen için yeni PIN</label>
+<input id="ahsenNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Yeni PIN">
+<button onclick="changeChildPin('Ahsen')">Ahsen PIN'ini Değiştir</button>
+<label>Mustafa için yeni PIN</label>
+<input id="mustafaNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="Yeni PIN">
+<button onclick="changeChildPin('Mustafa')">Mustafa PIN'ini Değiştir</button>
+</div>
+
+<div class="card">
+<h3>💾 Veri Yedekleme</h3>
+<button onclick="backup()">Yedeği İndir</button>
+<input type="file" id="restoreFile" accept=".json">
+<button onclick="restore()">Yedeği Geri Yükle</button>
+<p class="small">Yedek dosyasını güvenli bir yerde saklayın. Bu özellik cihazlar arasında otomatik eşitleme yapmaz.</p>
+</div>
+</section>
+
+<section id="childPanel" class="hidden">
+<div class="card">
+<h3>⭐ Benim Başarım</h3>
+<div class="points" id="myPoints">0 Puan</div>
+<p id="myStats"></p>
+<div class="progress"><div id="myProgress" style="width:0%"></div></div>
+</div>
+
+<div class="card">
+<h3>📚 Görevlerim</h3>
+<div id="myTasks"></div>
+</div>
+
+<div class="card">
+<h3>🔐 PIN Değişikliği Talebi</h3>
+<p class="small">Yeni PIN kodunu yaz. Anne veya Baba onayladığında değişecek.</p>
+<input id="requestedPin" type="password" inputmode="numeric" maxlength="8" placeholder="İstediğin yeni PIN">
+<button onclick="requestPinChange()">PIN Değişikliği İste</button>
+<p id="requestMessage" class="small"></p>
+</div>
+</section>
+
+<div class="card">
+<h3>📊 Aile Performansı</h3>
+<div id="familyStats"></div>
+</div>
+</section>
+
+</main>
+
+<script>
+const KEY="aileBasariMerkezi_v2";
+
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ pins:{Anne:"2468",Baba:"2468",Ahsen:"2580",Mustafa:"3690"},
+ tasks:[],
+ requests:[]
+};
+
+let currentUser=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function selectUser(user){
+ currentUser=user;
+ document.getElementById("pinArea").classList.remove("hidden");
+ document.getElementById("loginText").textContent=user+" profili için PIN girin.";
+ document.getElementById("loginPin").value="";
+ document.getElementById("loginError").textContent="";
+}
+
+function login(){
+ const pin=document.getElementById("loginPin").value;
+ if(pin!==data.pins[currentUser]){
+  document.getElementById("loginError").textContent="PIN hatalı. Tekrar deneyin.";
+  return;
+ }
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Hoş geldin, "+currentUser+"!";
+ const parent=currentUser==="Anne"||currentUser==="Baba";
+ document.getElementById("roleText").textContent=parent?"Yönetici erişimi":"Çocuk profili";
+ document.getElementById("parentPanel").classList.toggle("hidden",!parent);
+ document.getElementById("childPanel").classList.toggle("hidden",parent);
+ render();
+}
+
+function logout(){
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("pinArea").classList.add("hidden");
+}
+
+function addTask(){
+ const title=document.getElementById("taskTitle").value.trim();
+ const desc=document.getElementById("taskDesc").value.trim();
+ const points=Number(document.getElementById("taskPoints").value);
+ const who=document.getElementById("taskUser").value;
+ if(!title||!Number.isFinite(points)||points<1){
+  alert("Görev adı ve geçerli puan girin.");
+  return;
+ }
+ const users=who==="both"?["Ahsen","Mustafa"]:[who];
+ users.forEach(user=>{
+  data.tasks.push({
+   id:Date.now()+"_"+user+"_"+Math.random(),
+   user,title,desc,points,
+   status:"pending",
+   created:new Date().toLocaleDateString("tr-TR")
+  });
+ });
+ save();
+ document.getElementById("taskTitle").value="";
+ document.getElementById("taskDesc").value="";
+ render();
+ alert("Görev kaydedildi.");
+}
+
+function completeTask(id){
+ const task=data.tasks.find(t=>t.id===id&&t.user===currentUser);
+ if(!task||task.status!=="pending")return;
+ task.status="waiting";
+ save();
+ render();
+}
+
+function approveTask(id,approved){
+ const task=data.tasks.find(t=>t.id===id);
+ if(!task||task.status!=="waiting")return;
+ task.status=approved?"approved":"pending";
+ save();
+ render();
+}
+
+function requestPinChange(){
+ const pin=document.getElementById("requestedPin").value.trim();
+ if(!/^[0-9]{4,8}$/.test(pin)){
+  alert("PIN 4-8 rakamdan oluşmalı.");
+  return;
+ }
+ if(data.requests.some(r=>r.user===currentUser&&r.status==="waiting")){
+  alert("Zaten onay bekleyen bir talebin var.");
+  return;
+ }
+ data.requests.push({user:currentUser,pin,status:"waiting"});
+ save();
+ document.getElementById("requestedPin").value="";
+ document.getElementById("requestMessage").textContent="Talebin Anne ve Baba'nın onayına gönderildi.";
+ render();
+}
+
+function approvePinRequest(index,approved){
+ const request=data.requests[index];
+ if(!request||request.status!=="waiting")return;
+ if(approved)data.pins[request.user]=request.pin;
+ request.status=approved?"approved":"rejected";
+ save();
+ render();
+}
+
+function changeParentPin(){
+ const pin=document.getElementById("parentNewPin").value.trim();
+ if(!/^[0-9]{4,8}$/.test(pin)){
+  alert("PIN 4-8 rakamdan oluşmalı.");
+  return;
+ }
+ data.pins.Anne=pin;
+ data.pins.Baba=pin;
+ document.getElementById("parentNewPin").value="";
+ save();
+ alert("Anne ve Baba PIN'i değiştirildi.");
+}
+
+function changeChildPin(user){
+ const id=user==="Ahsen"?"ahsenNewPin":"mustafaNewPin";
+ const pin=document.getElementById(id).value.trim();
+ if(!/^[0-9]{4,8}$/.test(pin)){
+  alert("PIN 4-8 rakamdan oluşmalı.");
+  return;
+ }
+ data.pins[user]=pin;
+ document.getElementById(id).value="";
+ save();
+ alert(user+" PIN'i değiştirildi.");
+}
+
+function render(){
+ const parent=currentUser==="Anne"||currentUser==="Baba";
+
+ if(parent){
+  const waiting=data.tasks.filter(t=>t.status==="waiting");
+  document.getElementById("approvalList").innerHTML=waiting.length?waiting.map(t=>`
+   <div class="task">
+   <b>${esc(t.user)} — ${esc(t.title)}</b>
+   <p>${esc(t.desc)}</p>
+   <p>${t.points} puan</p>
+   <button onclick="approveTask('${t.id}',true)">✓ Onayla</button>
+   <button class="danger" onclick="approveTask('${t.id}',false)">Tekrar Yap</button>
+   </div>`).join(""):"Onay bekleyen görev yok.";
+
+  document.getElementById("pinRequests").innerHTML=data.requests.filter(r=>r.status==="waiting").length?
+   data.requests.map((r,i)=>r.status==="waiting"?`
+   <div class="task">
+   <b>${esc(r.user)} PIN değişikliği istiyor</b>
+   <p>Yeni PIN: ••••</p>
+   <button onclick="approvePinRequest(${i},true)">Onayla</button>
+   <button class="danger" onclick="approvePinRequest(${i},false)">Reddet</button>
+   </div>`:"").join(""):"Bekleyen PIN talebi yok.";
+ }else{
+  const mine=data.tasks.filter(t=>t.user===currentUser);
+  const approved=mine.filter(t=>t.status==="approved");
+  const points=approved.reduce((sum,t)=>sum+t.points,0);
+  document.getElementById("myPoints").textContent=points+" Puan";
+  document.getElementById("myStats").textContent=approved.length+" görev tamamlandı / "+mine.length+" toplam görev";
+  document.getElementById("myProgress").style.width=(mine.length?approved.length/mine.length*100:0)+"%";
+
+  document.getElementById("myTasks").innerHTML=mine.length?mine.map(t=>`
+   <div class="task">
+   <b>${esc(t.title)}</b>
+   <p>${esc(t.desc)}</p>
+   <p>${t.points} puan</p>
+   <p class="status">${statusText(t.status)}</p>
+   ${t.status==="pending"?`<button onclick="completeTask('${t.id}')">Görevi Bitirdim</button>`:""}
+   </div>`).join(""):"Henüz görev verilmedi.";
+ }
+
+ document.getElementById("familyStats").innerHTML=["Ahsen","Mustafa"].map(user=>{
+  const tasks=data.tasks.filter(t=>t.user===user);
+  const done=tasks.filter(t=>t.status==="approved");
+  const score=done.reduce((s,t)=>s+t.points,0);
+  return `<div class="task"><b>${user}</b><p>${done.length}/${tasks.length} görev tamamlandı</p><span class="points">${score} puan</span></div>`;
+ }).join("");
+}
+
+function statusText(s){
+ return s==="pending"?"⏳ Yapılacak":s==="waiting"?"🔍 Onay bekliyor":"✅ Onaylandı";
+}
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function backup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="aile-basari-yedegi.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function restore(){
+ const file=document.getElementById("restoreFile").files[0];
+ if(!file){alert("Önce yedek dosyasını seçin.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   if(!imported.pins||!Array.isArray(imported.tasks)||!Array.isArray(imported.requests))throw Error();
+   if(!confirm("Mevcut veriler yedekteki verilerle değiştirilecek. Devam edilsin mi?"))return;
+   data=imported;
+   save();
+   render();
+   alert("Yedek geri yüklendi.");
+  }catch(e){alert("Yedek dosyası geçersiz.");}
+ };
+ reader.readAsText(file);
+}
+
+save();
+</script>
+</body>
+</html>
